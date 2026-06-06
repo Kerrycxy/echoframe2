@@ -13,6 +13,8 @@ import {
 import {
   type Memory,
   getStoredMemories,
+  mergeWithSeedMemories,
+  normalizeMemories,
   persistMemories,
 } from "@/lib/echo-data";
 
@@ -28,7 +30,7 @@ const EchoContext = createContext<EchoContextValue | null>(null);
 
 export function EchoProvider({ children }: { children: React.ReactNode }) {
   const [memories, setMemories] = useState<Memory[]>(() => getStoredMemories());
-  const [selectedMemory, setSelectedMemory] = useState<Memory | null>(null);
+  const [selectedMemoryId, setSelectedMemoryId] = useState<string | null>(null);
   const hasMounted = useRef(false);
 
   useEffect(() => {
@@ -39,17 +41,51 @@ export function EchoProvider({ children }: { children: React.ReactNode }) {
     }
   }, [memories]);
 
+  useEffect(() => {
+    let isActive = true;
+
+    async function loadServerHistory() {
+      try {
+        const response = await fetch("/api/memory/history");
+        if (!response.ok) return;
+
+        const payload = (await response.json()) as { memories?: Memory[] };
+        if (isActive && payload.memories?.length) {
+          setMemories(mergeWithSeedMemories(normalizeMemories(payload.memories)));
+        }
+      } catch {
+        // Browser storage remains the offline fallback for the MVP.
+      }
+    }
+
+    void loadServerHistory();
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
   const addMemory = useCallback((memory: Memory) => {
     setMemories((current) => [memory, ...current]);
+    void fetch("/api/memory/history", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(memory),
+    }).catch(() => undefined);
   }, []);
+
+  const selectedMemory =
+    memories.find((memory) => memory.id === selectedMemoryId) ?? null;
 
   const value = useMemo(
     () => ({
       memories,
       selectedMemory,
       addMemory,
-      closeMemory: () => setSelectedMemory(null),
-      openMemory: setSelectedMemory,
+      closeMemory: () => setSelectedMemoryId(null),
+      openMemory: (memory: Memory) => setSelectedMemoryId(memory.id),
     }),
     [addMemory, memories, selectedMemory],
   );

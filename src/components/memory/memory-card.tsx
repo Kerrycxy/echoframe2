@@ -1,10 +1,21 @@
 "use client";
 
-import { Clapperboard } from "lucide-react";
+import { ArrowUpRight, Clapperboard } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { type Memory, formatDate } from "@/lib/echo-data";
 import { cn } from "@/lib/utils";
+
+function coverStyle(memory: Memory) {
+  const cover = memory.coverImage || memory.photos[0] || memory.director.posterGradient;
+  const isGradient = cover.includes("gradient(");
+
+  return {
+    ...(isGradient ? { background: cover } : { backgroundImage: `url(${cover})` }),
+    backgroundPosition: "center",
+    backgroundSize: "cover",
+  };
+}
 
 export function MemoryCard({
   memory,
@@ -20,7 +31,7 @@ export function MemoryCard({
       <button className="group text-left" onClick={() => onOpen(memory)}>
         <div
           className="relative h-56 overflow-hidden rounded-[22px] bg-cover bg-center p-3 shadow-[0_18px_50px_rgba(41,37,36,0.14)] transition duration-300 group-hover:-translate-y-1"
-          style={{ background: memory.photos[0] || memory.director.posterGradient }}
+          style={coverStyle(memory)}
         >
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/5" />
           <div className="relative flex h-full flex-col justify-between text-white">
@@ -30,9 +41,15 @@ export function MemoryCard({
             <div>
               <p className="text-xs text-white/70">{formatDate(memory.createdAt)}</p>
               <h3 className="mt-1 font-serif text-xl leading-6">{memory.title}</h3>
-              <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-white/60">
-                {memory.mood}
-              </p>
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <p className="text-[11px] uppercase tracking-[0.14em] text-white/60">
+                  {memory.mood}
+                </p>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/18 px-2 py-1 text-[10px] font-medium uppercase tracking-[0.1em] text-white backdrop-blur">
+                  查看
+                  <ArrowUpRight className="h-3 w-3" />
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -47,7 +64,7 @@ export function MemoryCard({
     >
       <div
         className="min-h-48 p-5"
-        style={{ background: memory.photos[0] || memory.director.posterGradient }}
+        style={coverStyle(memory)}
       >
         <div className="flex items-center justify-between">
           <Badge className="bg-white/18 text-white backdrop-blur">{memory.mood}</Badge>
@@ -68,7 +85,7 @@ export function MemoryCard({
             "text-stone-400",
           )}
         >
-          Directed as {memory.director.name}
+          导演模式：{memory.director.name}
         </p>
       </div>
     </button>

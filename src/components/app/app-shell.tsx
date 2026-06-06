@@ -9,9 +9,9 @@ import { MemoryDetailOverlay } from "@/components/memory/memory-detail-overlay";
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/create", label: "Create", icon: Plus },
-  { href: "/archive", label: "Archive", icon: Archive },
+  { href: "/", label: "首页", icon: Home },
+  { href: "/create", label: "创作", icon: Plus },
+  { href: "/archive", label: "档案", icon: Archive },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {

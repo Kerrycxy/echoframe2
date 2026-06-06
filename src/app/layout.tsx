@@ -1,23 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import { AppShell } from "@/components/app/app-shell";
 import { EchoProvider } from "@/components/app/echo-provider";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "EchoFrame | AI Life Director",
-  description:
-    "Transform everyday photos into cinematic four-panel memory comics.",
+  title: "EchoFrame | AI 生活导演",
+  description: "把三张日常照片转化成一段电影感四格记忆漫画。",
 };
 
 export default function RootLayout({
@@ -27,8 +15,9 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      lang="zh-CN"
+      className="h-full antialiased"
+      suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
         <EchoProvider>
