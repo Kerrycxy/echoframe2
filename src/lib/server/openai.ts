@@ -18,15 +18,35 @@ export function getOpenAIClient() {
 }
 
 export function apiErrorResponse(error: unknown) {
-  const message =
+  const rawMessage =
     error instanceof Error ? error.message : "服务器发生未知错误";
+  const message = normalizeApiErrorMessage(rawMessage);
 
   return Response.json(
     {
       error: message,
     },
     {
-      status: message.includes("OPENAI_API_KEY") ? 500 : 400,
+      status:
+        rawMessage.includes("OPENAI_API_KEY") ||
+        rawMessage.includes("VIDEO_API_KEY")
+          ? 500
+          : 400,
     },
   );
+}
+
+function normalizeApiErrorMessage(message: string) {
+  const lowerMessage = message.toLowerCase();
+
+  if (
+    message.includes("401") ||
+    message.includes("无效的令牌") ||
+    lowerMessage.includes("invalid token") ||
+    lowerMessage.includes("invalid api key")
+  ) {
+    return "视频生成令牌无效或与当前接口地址不匹配。请检查 VIDEO_API_KEY / OPENAI_API_KEY 和 VIDEO_API_BASE_URL / OPENAI_BASE_URL。";
+  }
+
+  return message.replace(/\s*\(request id:[^)]+\)/gi, "");
 }

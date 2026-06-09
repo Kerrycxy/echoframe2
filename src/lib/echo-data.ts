@@ -52,6 +52,13 @@ export type ComicPanel = {
   imageUrl?: string;
 };
 
+export type MemoryVideo = {
+  id: string;
+  label: string;
+  duration: number;
+  videoUrl: string;
+};
+
 export type Memory = MemoryDraft & {
   id: string;
   createdAt: string;
@@ -59,6 +66,7 @@ export type Memory = MemoryDraft & {
   photos: string[];
   panels: ComicPanel[];
   coverImage?: string;
+  video?: MemoryVideo;
 };
 
 const borrowedLightSourcePhotos = [
@@ -513,8 +521,20 @@ export function normalizeMemories(memories: Partial<Memory>[]) {
           panels.find((panel) => panel.imageUrl)?.imageUrl ??
           photos[0] ??
           director.posterGradient,
+        video: normalizeMemoryVideo(memory.video),
       };
     });
+}
+
+function normalizeMemoryVideo(video: Partial<MemoryVideo> | undefined) {
+  if (!video?.id || !video.videoUrl) return undefined;
+
+  return {
+    id: video.id,
+    label: video.label ?? "记忆短片",
+    duration: video.duration ?? 10,
+    videoUrl: video.videoUrl,
+  };
 }
 
 function isBorrowedLightMemory(memory: Partial<Memory>) {

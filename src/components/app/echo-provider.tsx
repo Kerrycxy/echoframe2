@@ -24,6 +24,7 @@ type EchoContextValue = {
   addMemory: (memory: Memory) => void;
   closeMemory: () => void;
   openMemory: (memory: Memory) => void;
+  updateMemory: (memory: Memory) => void;
 };
 
 const EchoContext = createContext<EchoContextValue | null>(null);
@@ -76,6 +77,19 @@ export function EchoProvider({ children }: { children: React.ReactNode }) {
     }).catch(() => undefined);
   }, []);
 
+  const updateMemory = useCallback((memory: Memory) => {
+    setMemories((current) =>
+      current.map((item) => (item.id === memory.id ? memory : item)),
+    );
+    void fetch("/api/memory/history", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(memory),
+    }).catch(() => undefined);
+  }, []);
+
   const selectedMemory =
     memories.find((memory) => memory.id === selectedMemoryId) ?? null;
 
@@ -86,8 +100,9 @@ export function EchoProvider({ children }: { children: React.ReactNode }) {
       addMemory,
       closeMemory: () => setSelectedMemoryId(null),
       openMemory: (memory: Memory) => setSelectedMemoryId(memory.id),
+      updateMemory,
     }),
-    [addMemory, memories, selectedMemory],
+    [addMemory, memories, selectedMemory, updateMemory],
   );
 
   return <EchoContext.Provider value={value}>{children}</EchoContext.Provider>;

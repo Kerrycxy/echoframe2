@@ -65,3 +65,14 @@ export async function downloadAllComicPanels(memory: Memory) {
     await new Promise((resolve) => window.setTimeout(resolve, 180));
   }
 }
+
+export async function downloadMemoryVideo(videoUrl: string, memory: Memory) {
+  const baseName = safeFilename(`${memory.title}-记忆短片`) || "echoframe-video";
+  const response = await fetch(videoUrl);
+
+  if (!response.ok) {
+    throw new Error("无法读取视频文件");
+  }
+
+  await saveBlob(await response.blob(), `${baseName}.mp4`);
+}

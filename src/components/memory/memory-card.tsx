@@ -20,12 +20,54 @@ function coverStyle(memory: Memory) {
 export function MemoryCard({
   memory,
   poster = false,
+  timeline = false,
   onOpen,
 }: {
   memory: Memory;
   poster?: boolean;
+  timeline?: boolean;
   onOpen: (memory: Memory) => void;
 }) {
+  if (timeline) {
+    return (
+      <button
+        className="group w-full rounded-[24px] border border-stone-200/80 bg-white/78 p-2 text-left shadow-[0_16px_44px_rgba(41,37,36,0.08)] backdrop-blur transition duration-300 hover:-translate-y-0.5 hover:bg-white"
+        onClick={() => onOpen(memory)}
+      >
+        <div className="grid grid-cols-[96px_1fr] gap-3">
+          <div
+            className="min-h-32 rounded-[18px] bg-stone-200 bg-cover bg-center"
+            style={coverStyle(memory)}
+          />
+          <div className="flex min-w-0 flex-col justify-between py-1 pr-1">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="truncate text-[10px] font-medium uppercase tracking-[0.13em] text-stone-500">
+                  {memory.director.name}
+                </span>
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-stone-400 transition group-hover:text-stone-900" />
+              </div>
+              <h3 className="mt-2 line-clamp-2 font-serif text-xl leading-6 text-stone-950">
+                {memory.title}
+              </h3>
+              <p className="mt-2 line-clamp-2 text-xs leading-5 text-stone-500">
+                {memory.summary}
+              </p>
+            </div>
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <span className="rounded-full bg-stone-100 px-2.5 py-1 text-[10px] text-stone-600">
+                {memory.mood}
+              </span>
+              <span className="text-[10px] text-stone-400">
+                {formatDate(memory.createdAt)}
+              </span>
+            </div>
+          </div>
+        </div>
+      </button>
+    );
+  }
+
   if (poster) {
     return (
       <button className="group text-left" onClick={() => onOpen(memory)}>

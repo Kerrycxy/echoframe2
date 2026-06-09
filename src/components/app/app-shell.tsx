@@ -18,13 +18,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <main className="min-h-screen bg-[#f4f0e8] text-stone-950">
-      <div className="mx-auto flex min-h-screen w-full max-w-md flex-col bg-[#fbfaf7] shadow-[0_0_90px_rgba(41,37,36,0.13)] md:my-6 md:min-h-[860px] md:rounded-[34px]">
+    <main className="echoframe-stage min-h-screen text-stone-950 md:grid md:place-items-center md:px-6 md:py-8">
+      <div className="relative mx-auto flex min-h-screen w-full max-w-[393px] flex-col overflow-hidden bg-[#fbfaf7] shadow-[0_30px_120px_rgba(41,37,36,0.18)] md:h-[852px] md:min-h-0 md:rounded-[46px] md:ring-8 md:ring-stone-950/90">
+        <div className="pointer-events-none absolute left-1/2 top-3 z-50 hidden h-7 w-28 -translate-x-1/2 rounded-full bg-stone-950 md:block" />
         <AnimatePresence mode="wait">
           <motion.div
             key={pathname}
             animate={{ opacity: 1, y: 0 }}
-            className="flex-1 pb-28"
+            className="flex-1 overflow-y-auto pb-28 md:pt-5"
             exit={{ opacity: 0, y: -10 }}
             initial={{ opacity: 0, y: 14 }}
             transition={{ duration: 0.28, ease: "easeOut" }}
@@ -33,7 +34,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </motion.div>
         </AnimatePresence>
 
-        <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-md px-4 pb-4">
+        <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[393px] px-4 pb-4 md:absolute md:inset-x-0">
           <div className="grid grid-cols-3 gap-2 rounded-full border border-stone-200 bg-white/92 p-2 shadow-[0_20px_60px_rgba(41,37,36,0.16)] backdrop-blur-xl">
             {navItems.map((item) => {
               const Icon = item.icon;

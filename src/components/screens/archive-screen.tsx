@@ -11,11 +11,13 @@ import { monthLabel } from "@/lib/echo-data";
 export function ArchiveScreen() {
   const { memories, openMemory } = useEcho();
   const groups = useMemo(() => {
-    return memories.reduce<Record<string, typeof memories>>((result, memory) => {
+    const grouped = memories.reduce<Record<string, typeof memories>>((result, memory) => {
       const label = monthLabel(memory.createdAt);
       result[label] = [...(result[label] ?? []), memory];
       return result;
     }, {});
+
+    return Object.entries(grouped);
   }, [memories]);
 
   return (
@@ -40,29 +42,36 @@ export function ArchiveScreen() {
           </p>
         </div>
       ) : (
-        <div className="mt-8 space-y-9">
-          {Object.entries(groups).map(([month, monthMemories]) => (
-            <section key={month}>
-              <div className="mb-4 flex items-center gap-3">
-                <div className="h-px flex-1 bg-stone-200" />
-                <p className="text-xs font-medium uppercase tracking-[0.16em] text-stone-500">
-                  {month}
-                </p>
-                <div className="h-px flex-1 bg-stone-200" />
-              </div>
+        <div className="mt-8">
+          <div className="relative pl-9">
+            <div className="absolute bottom-4 left-[13px] top-2 w-px bg-gradient-to-b from-stone-300 via-stone-200 to-transparent" />
+            {groups.map(([month, monthMemories]) => (
+              <section key={month} className="relative pb-9 last:pb-2">
+                <div className="absolute -left-9 top-1 flex h-7 w-7 items-center justify-center rounded-full border border-stone-200 bg-[#fbfaf7] shadow-[0_8px_24px_rgba(41,37,36,0.08)]">
+                  <span className="h-2.5 w-2.5 rounded-full bg-stone-900" />
+                </div>
+                <div className="mb-4">
+                  <p className="text-xs font-medium uppercase tracking-[0.16em] text-stone-500">
+                    {month}
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-stone-400">
+                    私人放映按时间存放，新的故事会浮在最前面。
+                  </p>
+                </div>
 
-              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-4">
                 {monthMemories.map((memory) => (
                   <MemoryCard
                     key={memory.id}
                     memory={memory}
-                    poster
+                    timeline
                     onOpen={openMemory}
                   />
                 ))}
-              </div>
-            </section>
-          ))}
+                </div>
+              </section>
+            ))}
+          </div>
         </div>
       )}
     </Screen>

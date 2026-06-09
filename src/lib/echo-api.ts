@@ -1,6 +1,8 @@
 import {
   type ComicPanel,
   type DirectorMode,
+  type Memory,
+  type MemoryVideo,
   type MemoryDraft,
   generateComic,
 } from "@/lib/echo-data";
@@ -97,4 +99,100 @@ export async function generateComicWithAI({
     speech: mockPanels[index]?.speech ?? "",
     palette: mockPanels[index]?.palette ?? "from-stone-900 to-stone-200",
   }));
+}
+
+export type GeneratedMemoryVideo = MemoryVideo;
+
+export async function generateMemoryVideos(
+  memory: Memory,
+): Promise<GeneratedMemoryVideo> {
+  const referenceImage = await createStoryboardReferenceImage(memory.panels);
+  const response = await fetch("/api/memory/generate-video", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      memory: {
+        title: memory.title,
+        summary: memory.summary,
+        mood: memory.mood,
+        connection: memory.connection,
+        beyondLifeStory: memory.beyondLifeStory,
+        director: memory.director,
+        referenceImage,
+        panels: memory.panels,
+      },
+    }),
+  });
+
+  if (!response.ok) {
+    const payload = (await response.json()) as { error?: string };
+    throw new Error(payload.error ?? "视频生成失败");
+  }
+
+  const payload = (await response.json()) as { video: GeneratedMemoryVideo };
+
+  return payload.video;
+}
+
+async function createStoryboardReferenceImage(panels: ComicPanel[]) {
+  const imageUrls = panels
+    .map((panel) => panel.imageUrl)
+    .filter((imageUrl): imageUrl is string => Boolean(imageUrl));
+
+  if (imageUrls.length !== 4) {
+    throw new Error("生成视频需要四张漫画图片");
+  }
+
+  const images = await Promise.all(imageUrls.map(loadImage));
+  const size = 1024;
+  const gap = 24;
+  const cell = (size - gap) / 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext("2d");
+
+  if (!context) {
+    throw new Error("无法创建视频参考图");
+  }
+
+  context.fillStyle = "#11100f";
+  context.fillRect(0, 0, size, size);
+
+  images.forEach((image, index) => {
+    const x = index % 2 === 0 ? 0 : cell + gap;
+    const y = index < 2 ? 0 : cell + gap;
+    drawCoverImage(context, image, x, y, cell, cell);
+  });
+
+  return canvas.toDataURL("image/jpeg", 0.92);
+}
+
+function loadImage(src: string) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("无法读取漫画图片"));
+    image.src = src;
+  });
+}
+
+function drawCoverImage(
+  context: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+) {
+  const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+  const drawWidth = image.naturalWidth * scale;
+  const drawHeight = image.naturalHeight * scale;
+  const drawX = x + (width - drawWidth) / 2;
+  const drawY = y + (height - drawHeight) / 2;
+
+  context.drawImage(image, drawX, drawY, drawWidth, drawHeight);
 }
